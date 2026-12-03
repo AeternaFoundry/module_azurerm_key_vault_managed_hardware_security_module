@@ -41,6 +41,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.key_vault_managed_hardware_security_modules : (
+        (!can(regex("--", v.name))) && (can(regex("^[a-zA-Z][-a-zA-Z\\d]{1,22}[a-zA-Z\\d]$", v.name)))
+      )
+    ])
+    error_message = "all of: "
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.key_vault_managed_hardware_security_modules : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -61,6 +69,22 @@ EOT
       )
     ])
     error_message = "[from resourcegroups.ValidateName: invalid when len(value) == 0]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.key_vault_managed_hardware_security_modules : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.key_vault_managed_hardware_security_modules : (
+        contains(["Standard_B1"], v.sku_name)
+      )
+    ])
+    error_message = "must be one of: Standard_B1"
   }
   validation {
     condition = alltrue([
@@ -89,6 +113,22 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.key_vault_managed_hardware_security_modules : (
+        v.network_acls == null || (contains(["Allow", "Deny"], v.network_acls.default_action))
+      )
+    ])
+    error_message = "must be one of: Allow, Deny"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.key_vault_managed_hardware_security_modules : (
+        v.network_acls == null || (contains(["AzureServices", "None"], v.network_acls.bypass))
+      )
+    ])
+    error_message = "must be one of: AzureServices, None"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.key_vault_managed_hardware_security_modules : (
         v.security_domain_quorum == null || (v.security_domain_quorum >= 2 && v.security_domain_quorum <= 10)
       )
     ])
@@ -102,6 +142,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 11 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 6 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
