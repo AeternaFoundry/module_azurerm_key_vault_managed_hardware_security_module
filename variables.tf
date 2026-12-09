@@ -18,6 +18,11 @@ Optional:
     - network_acls (block):
         - bypass (required)
         - default_action (required)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -37,6 +42,12 @@ EOT
       bypass         = string
       default_action = string
     }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
   }))
   validation {
     condition = alltrue([
@@ -44,7 +55,7 @@ EOT
         (!can(regex("--", v.name))) && (can(regex("^[a-zA-Z][-a-zA-Z\\d]{1,22}[a-zA-Z\\d]$", v.name)))
       )
     ])
-    error_message = "all of: "
+    error_message = "all of: must not match --; must match ^[a-zA-Z][-a-zA-Z\\d]{1,22}[a-zA-Z\\d]$"
   }
   validation {
     condition = alltrue([

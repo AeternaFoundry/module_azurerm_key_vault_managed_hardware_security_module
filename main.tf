@@ -21,5 +21,15 @@ resource "azurerm_key_vault_managed_hardware_security_module" "key_vault_managed
       default_action = network_acls.value.default_action
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
